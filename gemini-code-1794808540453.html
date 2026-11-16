@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剪刀石頭布 終極大對決 · RPG 連勝挑戰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0b0e14;
+      --bg-card: #131822;
+      --bg-elevated: #1a2130;
+      --bg-input: #0f131c;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --win: #10b981;
+      --win-soft: rgba(16, 185, 129, 0.14);
+      --lose: #f43f5e;
+      --lose-soft: rgba(244, 63, 94, 0.14);
+      --draw: #f59e0b;
+      --draw-soft: rgba(245, 158, 11, 0.14);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --shadow-card: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f3f5f9;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --win: #059669;
+      --win-soft: rgba(5, 150, 105, 0.1);
+      --lose: #e11d48;
+      --lose-soft: rgba(225, 29, 72, 0.1);
+      --draw: #d97706;
+      --draw-soft: rgba(217, 119, 6, 0.1);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --shadow-card: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 48px;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.08), transparent 38%);
+      transition: background-color var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 780px;
+      animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 頂部導覽列 */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+
+    .stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color var(--transition);
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* 主卡片容器 */
+    .main-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px 44px;
+      box-shadow: var(--shadow-card);
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ========== 畫面一：角色建立 ========== */
+    .setup-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .setup-icons {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+      letter-spacing: 6px;
+    }
+
+    .setup-header h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.15rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    .setup-header p {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+
+    .rule-pill {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--draw-soft);
+      color: var(--draw);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .form-input.input-error {
+      border-color: var(--lose);
+      animation: shake 0.35s ease;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .error-msg {
+      color: var(--lose);
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      min-height: 20px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 28px -6px rgba(99, 102, 241, 0.65);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* ========== 畫面二：對戰主舞台 ========== */
+    /* 系統廣播橫幅 */
+    .broadcast-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .broadcast-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .broadcast-box strong {
+      color: var(--text-primary);
+    }
+
+    /* Bento 數據狀態欄 */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 1.2fr;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .hud-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hud-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-sub {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* 5連勝進度燈號 */
+    .streak-pips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pip {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pip.active {
+      background: var(--win);
+      border-color: var(--win);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+      transform: scaleY(1.15);
+    }
+
+    /* 對決展示區 */
+    .arena {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .fighter-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .hand-display {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 10px;
+      border-radius: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hand-display.pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hand-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .vs-badge {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    /* 回合結果提示條 */
+    .result-banner {
+      text-align: center;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.25s ease;
+    }
+
+    .result-banner.win {
+      background: var(--win-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--win);
+    }
+
+    .result-banner.lose {
+      background: var(--lose-soft);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--lose);
+      animation: shake 0.4s ease;
+    }
+
+    .result-banner.draw {
+      background: var(--draw-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--draw);
+    }
+
+    /* 出拳按鈕區 */
+    .action-title {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .choice-btn {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 12px 24px -8px rgba(99, 102, 241, 0.35);
+    }
+
+    .choice-btn:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .choice-emoji {
+      font-size: 2.3rem;
+      line-height: 1;
+    }
+
+    .choice-text {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .choice-key {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* 對戰紀錄日誌 */
+    .log-section {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .log-list {
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .log-tag {
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .log-tag.win { background: var(--win-soft); color: var(--win); }
+    .log-tag.lose { background: var(--lose-soft); color: var(--lose); }
+    .log-tag.draw { background: var(--draw-soft); color: var(--draw); }
+
+    /* ========== 畫面三：通關勝利彈窗 ========== */
+    .victory-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 11, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .victory-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-xl);
+      max-width: 480px;
+      width: 100%;
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(16, 185, 129, 0.15);
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .trophy-icon {
+      font-size: 4rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .victory-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--win);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .victory-card h2 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .victory-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .victory-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .v-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: var(--radius-md);
+    }
+
+    .v-stat span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .v-stat strong {
+      font-size: 1.1rem;
+      color: var(--text-primary);
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* 動畫定義 */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* 響應式調整 */
+    @media (max-width: 640px) {
+      .main-card {
+        padding: 28px 20px;
+      }
+
+      .hud-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .hand-display {
+        width: 74px;
+        height: 74px;
+        font-size: 2.3rem;
+      }
+
+      .action-grid {
+        gap: 10px;
+      }
+
+      .choice-btn {
+        padding: 16px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- 頂部導覽列 -->
+    <nav class="top-nav">
+      <div class="stage-badge">
+        <span class="stage-dot"></span>
+        <span>STAGE 01 · RPS ARENA</span>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="soundToggle" title="音效開關" aria-label="音效開關">🔊</button>
+        <button class="icon-btn" id="themeToggle" title="切換深淺色模式" aria-label="切換深淺色模式">☀️</button>
+      </div>
+    </nav>
+
+    <main class="main-card">
+      <!-- 畫面一：角色建立 -->
+      <section id="setupView">
+        <div class="setup-header">
+          <div class="setup-icons">✊ ✋ ✌️</div>
+          <h1>剪刀石頭布 終極大對決</h1>
+          <p>建立你的冒險者檔案，迎接第一關的猜拳試煉</p>
+          <div class="rule-pill">🔥 規則：必須連續贏 5 次才能獲勝！輸掉或平手就重新開始！</div>
+        </div>
+
+        <form id="setupForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="playerNameInput">請輸入你的冒險者名字</label>
+            <input type="text" id="playerNameInput" class="form-input" placeholder="例如：乃瀧" maxlength="16" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="playerEquipInput">請選擇你的使用裝備</label>
+            <input type="text" id="playerEquipInput" class="form-input" placeholder="例如：黃金鍵盤、魔法魔杖" maxlength="20" autocomplete="off">
+            <div class="preset-chips">
+              <button type="button" class="chip" data-equip="魔法魔杖">🪄 魔法魔杖</button>
+              <button type="button" class="chip" data-equip="黃金鍵盤">⌨️ 黃金鍵盤</button>
+              <button type="button" class="chip" data-equip="聖光之劍">🗡️ 聖光之劍</button>
+              <button type="button" class="chip" data-equip="命運骰子">🎲 命運骰子</button>
+            </div>
+          </div>
+
+          <div class="error-msg" id="setupError"></div>
+          <button type="submit" class="btn-primary">開始冒險挑戰 →</button>
+        </form>
+      </section>
+
+      <!-- 畫面二：對戰主舞台 -->
+      <section id="gameView" class="hidden">
+        <!-- 系統廣播 -->
+        <div class="broadcast-box">
+          <span class="broadcast-tag">=== 系統廣播 ===</span>
+          歡迎勇敢的冒險者【<strong id="dispName"></strong>】！你已經裝備了【<strong id="dispEquip"></strong>】，準備好迎接第一關的【猜拳】挑戰！
+        </div>
+
+        <!-- Bento 狀態面板 -->
+        <div class="hud-grid">
+          <div class="hud-card">
+            <span class="hud-label">冒險者狀態</span>
+            <div class="hud-value" id="hudPlayerName">冒險者</div>
+            <div class="hud-sub" id="hudEquipName">⚔️ 裝備</div>
+          </div>
+
+          <div class="hud-card">
+            <span class="hud-label">當前回合</span>
+            <div class="hud-value" id="hudRound">第 1 回合</div>
+            <div class="hud-sub">目標：5 連勝</div>
+          </div>
+
+          <div class="hud-card">
+            <span class="hud-label">🏆 目前連勝進度</span>
+            <div class="hud-value"><span id="hudWins">0</span> / 5 次</div>
+            <div class="streak-pips" id="streakPips">
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 對決舞台 -->
+        <div class="arena">
+          <div>
+            <div class="fighter-name" id="arenaPlayerLabel">冒險者</div>
+            <div class="hand-display" id="playerHand">❔</div>
+            <div class="hand-label" id="playerChoiceText">等待出拳</div>
+          </div>
+
+          <div class="vs-badge">VS</div>
+
+          <div>
+            <div class="fighter-name">🤖 電腦對手</div>
+            <div class="hand-display" id="computerHand">🤖</div>
+            <div class="hand-label" id="computerChoiceText">準備就緒</div>
+          </div>
+        </div>
+
+        <!-- 結果提示橫幅 -->
+        <div class="result-banner" id="resultBanner">
+          請選擇下方招式出拳（支援鍵盤 1 / 2 / 3 快速出拳）
+        </div>
+
+        <!-- 出拳操作區 -->
+        <div class="action-title">請出拳 (點選 剪刀、石頭 或 布)</div>
+        <div class="action-grid">
+          <button type="button" class="choice-btn" data-choice="剪刀">
+            <span class="choice-emoji">✌️</span>
+            <span class="choice-text">剪刀</span>
+            <span class="choice-key">按鍵 1</span>
+          </button>
+          <button type="button" class="choice-btn" data-choice="石頭">
+            <span class="choice-emoji">✊</span>
+            <span class="choice-text">石頭</span>
+            <span class="choice-key">按鍵 2</span>
+          </button>
+          <button type="button" class="choice-btn" data-choice="布">
+            <span class="choice-emoji">✋</span>
+            <span class="choice-text">布</span>
+            <span class="choice-key">按鍵 3</span>
+          </button>
+        </div>
+
+        <!-- 戰鬥日誌 -->
+        <div class="log-section">
+          <div class="log-header">
+            <span>📜 戰鬥紀錄</span>
+            <span id="logCount">尚無對戰紀錄</span>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 畫面三：最終勝利彈窗 -->
+  <div class="victory-overlay hidden" id="victoryOverlay">
+    <div class="victory-card">
+      <div class="trophy-icon">🏆</div>
+      <span class="victory-badge">=== 🌟 最終結果 🌟 ===</span>
+      <h2 id="victoryTitle">恭喜冒險者連續獲勝 5 次，成為剪刀石頭布大師！</h2>
+      <p id="victoryDesc">憑藉著過人的直覺與裝備加持，你成功突破了五連勝試煉！</p>
+      <div class="victory-stats">
+        <div class="v-stat">
+          <span>使用裝備</span>
+          <strong id="victoryEquip">-</strong>
+        </div>
+        <div class="v-stat">
+          <span>通關總回合數</span>
+          <strong id="victoryRounds">-</strong>
+        </div>
+      </div>
+      <div class="victory-actions">
+        <button type="button" class="btn-primary" id="playAgainBtn">🔄 再次挑戰五連勝</button>
+        <button type="button" class="btn-secondary" id="resetCharBtn">更換冒險者與裝備</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 遊戲狀態變數
+    const OPTIONS = ["剪刀", "石頭", "布"];
+    const EMOJI_MAP = {
+      "剪刀": "✌️",
+      "石頭": "✊",
+      "布": "✋"
+    };
+
+    let state = {
+      name: "",
+      equipment: "",
+      wins: 0,
+      round: 1,
+      soundEnabled: true,
+      isGameOver: false
+    };
+
+    // DOM 元素
+    const setupView = document.getElementById("setupView");
+    const gameView = document.getElementById("gameView");
+    const setupForm = document.getElementById("setupForm");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const playerEquipInput = document.getElementById("playerEquipInput");
+    const setupError = document.getElementById("setupError");
+
+    const playerHandEl = document.getElementById("playerHand");
+    const computerHandEl = document.getElementById("computerHand");
+    const playerChoiceText = document.getElementById("playerChoiceText");
+    const computerChoiceText = document.getElementById("computerChoiceText");
+    const resultBanner = document.getElementById("resultBanner");
+    const logList = document.getElementById("logList");
+    const logCount = document.getElementById("logCount");
+    const victoryOverlay = document.getElementById("victoryOverlay");
+
+    // 簡易 Web Audio API 音效合成器（無需外部音檔）
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === "win") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "lose") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "draw") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(360, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === "victory") {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = "triangle";
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.frequency.setValueAtTime(freq, now + i * 0.1);
+          g.gain.setValueAtTime(0.14, now + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+          o.start(now + i * 0.1);
+          o.stop(now + i * 0.1 + 0.35);
+        });
+      }
+    }
+
+    // 裝備快速選擇標籤
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        playerEquipInput.value = chip.dataset.equip;
+        playerEquipInput.classList.remove("input-error");
+        setupError.textContent = "";
+      });
+    });
+
+    // 表單送出進入遊戲
+    setupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = playerNameInput.value.trim();
+      const equip = playerEquipInput.value.trim();
+
+      playerNameInput.classList.remove("input-error");
+      playerEquipInput.classList.remove("input-error");
+
+      if (!name) {
+        setupError.textContent = "⚠️ 請先輸入你的冒險者名字！";
+        playerNameInput.classList.add("input-error");
+        playerNameInput.focus();
+        return;
+      }
+      if (!equip) {
+        setupError.textContent = "⚠️ 請選擇或輸入你的使用裝備！";
+        playerEquipInput.classList.add("input-error");
+        playerEquipInput.focus();
+        return;
+      }
+
+      setupError.textContent = "";
+      state.name = name;
+      state.equipment = equip;
+      startGame();
+    });
+
+    function startGame() {
+      state.wins = 0;
+      state.round = 1;
+      state.isGameOver = false;
+
+      document.getElementById("dispName").textContent = state.name;
+      document.getElementById("dispEquip").textContent = state.equipment;
+      document.getElementById("hudPlayerName").textContent = state.name;
+      document.getElementById("hudEquipName").textContent = `⚔️ ${state.equipment}`;
+      document.getElementById("arenaPlayerLabel").textContent = `🧑 ${state.name}`;
+
+      playerHandEl.textContent = "❔";
+      computerHandEl.textContent = "🤖";
+      playerChoiceText.textContent = "等待出拳";
+      computerChoiceText.textContent = "準備就緒";
+
+      resultBanner.className = "result-banner";
+      resultBanner.textContent = "請選擇下方招式出拳（支援鍵盤 1 / 2 / 3 快速出拳）";
+
+      logList.innerHTML = "";
+      logCount.textContent = "尚無對戰紀錄";
+
+      updateHUD();
+      setupView.classList.add("hidden");
+      victoryOverlay.classList.add("hidden");
+      gameView.classList.remove("hidden");
+    }
+
+    function updateHUD() {
+      document.getElementById("hudRound").textContent = `第 ${state.round} 回合`;
+      document.getElementById("hudWins").textContent = state.wins;
+
+      const pips = document.querySelectorAll("#streakPips .pip");
+      pips.forEach((pip, idx) => {
+        pip.classList.toggle("active", idx < state.wins);
+      });
+    }
+
+    function triggerPop(el) {
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+    }
+
+    function playRound(playerChoice) {
+      if (state.isGameOver) return;
+
+      const computerChoice = OPTIONS[Math.floor(Math.random() * OPTIONS.length)];
+      const currentRound = state.round;
+
+      // 更新舞台出拳顯示
+      playerHandEl.textContent = EMOJI_MAP[playerChoice];
+      computerHandEl.textContent = EMOJI_MAP[computerChoice];
+      playerChoiceText.textContent = playerChoice;
+      computerChoiceText.textContent = computerChoice;
+      triggerPop(playerHandEl);
+      triggerPop(computerHandEl);
+
+      let outcome = "";
+      let message = "";
+
+      if (playerChoice === computerChoice) {
+        outcome = "draw";
+        state.wins = 0;
+        message = "平手！連勝重新計算，請再來一次！";
+        playTone("draw");
+      } else if (
+        (playerChoice === "剪刀" && computerChoice === "布") ||
+        (playerChoice === "石頭" && computerChoice === "剪刀") ||
+        (playerChoice === "布" && computerChoice === "石頭")
+      ) {
+        outcome = "win";
+        state.wins += 1;
+        message = `🎉 你贏了！目前連勝 ${state.wins} 次！`;
+        playTone("win");
+      } else {
+        outcome = "lose";
+        state.wins = 0;
+        message = "💥 你輸了！連勝重新計算，請再來一次！";
+        playTone("lose");
+      }
+
+      // 更新結果橫幅
+      resultBanner.className = `result-banner ${outcome}`;
+      resultBanner.textContent = message;
+
+      // 新增戰鬥日誌
+      addLog(currentRound, playerChoice, computerChoice, outcome, state.wins);
+
+      // 檢查是否達成 5 連勝
+      if (state.wins >= 5) {
+        state.isGameOver = true;
+        updateHUD();
+        setTimeout(() => showVictory(currentRound), 450);
+        return;
+      }
+
+      state.round += 1;
+      updateHUD();
+    }
+
+    function addLog(round, pChoice, cChoice, outcome, streak) {
+      const labelMap = {
+        win: `勝 · ${streak}連勝`,
+        lose: "敗 · 連勝歸零",
+        draw: "平 · 連勝歸零"
+      };
+
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.innerHTML = `
+        <span><strong>第 ${round} 回合</strong>：你出【${pChoice}】 vs 電腦【${cChoice}】</span>
+        <span class="log-tag ${outcome}">${labelMap[outcome]}</span>
+      `;
+      logList.prepend(item);
+      logCount.textContent = `已進行 ${round} 回合`;
+    }
+
+    function showVictory(totalRounds) {
+      playTone("victory");
+      document.getElementById("victoryTitle").textContent =
+        `恭喜冒險者【${state.name}】連續獲勝 5 次，成為剪刀石頭布大師！`;
+      document.getElementById("victoryEquip").textContent = state.equipment;
+      document.getElementById("victoryRounds").textContent = `${totalRounds} 回合`;
+      victoryOverlay.classList.remove("hidden");
+    }
+
+    // 出拳按鈕點擊事件
+    document.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playRound(btn.dataset.choice);
+      });
+    });
+
+    // 鍵盤快捷鍵支援 (1: 剪刀, 2: 石頭, 3: 布)
+    document.addEventListener("keydown", (e) => {
+      if (gameView.classList.contains("hidden") || state.isGameOver) return;
+      if (e.key === "1") playRound("剪刀");
+      if (e.key === "2") playRound("石頭");
+      if (e.key === "3") playRound("布");
+    });
+
+    // 勝利彈窗按鈕
+    document.getElementById("playAgainBtn").addEventListener("click", startGame);
+    document.getElementById("resetCharBtn").addEventListener("click", () => {
+      victoryOverlay.classList.add("hidden");
+      gameView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+    });
+
+    // 深淺色模式切換
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeToggle.textContent = isDark ? "🌙" : "☀️";
+    });
+
+    // 音效開關
+    const soundToggle = document.getElementById("soundToggle");
+    soundToggle.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundToggle.textContent = state.soundEnabled ? "🔊" : "🔇";
+    });
+  </script>
+</body>
+</html>
